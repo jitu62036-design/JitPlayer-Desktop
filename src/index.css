@@ -1,0 +1,191 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Dynamic artwork theme defaults (overridden at runtime by colorExtractor) */
+  --jp-accent: #e5e5e5;
+  --jp-accent-bright: #ffffff;
+  --jp-accent-muted: rgba(229, 229, 229, 0.2);
+  --jp-accent-glow: rgba(229, 229, 229, 0.28);
+  --jp-accent-contrast: #0b0c0f;
+  --jp-dominant: #1a1a1d;
+  --jp-dominant-deep: #09090b;
+  --jp-surface: rgba(24, 24, 28, 0.72);
+  --jp-surface-hover: rgba(38, 38, 44, 0.82);
+  --jp-border: rgba(255, 255, 255, 0.1);
+  --jp-border-strong: rgba(229, 229, 229, 0.55);
+
+  /* Theme tokens (AMOLED default) */
+  --jp-bg-base: #000000;
+  --jp-sidebar-bg: rgba(7, 7, 9, 0.82);
+  --jp-titlebar-bg: rgba(5, 5, 7, 0.9);
+  --jp-text-primary: #f7f7f8;
+  --jp-text-secondary: rgba(247, 247, 248, 0.68);
+  --jp-text-muted: rgba(247, 247, 248, 0.45);
+  --jp-card-bg: rgba(14, 14, 17, 0.74);
+  --jp-divider: rgba(255, 255, 255, 0.08);
+  --jp-track-bg: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="dark"] {
+  --jp-bg-base: #0b0c10;
+  --jp-sidebar-bg: rgba(14, 16, 21, 0.88);
+  --jp-titlebar-bg: rgba(12, 13, 18, 0.92);
+  --jp-text-primary: #f4f5f7;
+  --jp-text-secondary: rgba(244, 245, 247, 0.7);
+  --jp-text-muted: rgba(244, 245, 247, 0.48);
+  --jp-card-bg: rgba(22, 24, 31, 0.82);
+  --jp-divider: rgba(255, 255, 255, 0.09);
+  --jp-track-bg: rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme="light"] {
+  --jp-bg-base: #f4f5f7;
+  --jp-sidebar-bg: rgba(255, 255, 255, 0.86);
+  --jp-titlebar-bg: rgba(249, 250, 251, 0.94);
+  --jp-text-primary: #111318;
+  --jp-text-secondary: rgba(17, 19, 24, 0.7);
+  --jp-text-muted: rgba(17, 19, 24, 0.52);
+  --jp-card-bg: rgba(255, 255, 255, 0.84);
+  --jp-divider: rgba(17, 19, 24, 0.09);
+  --jp-track-bg: rgba(17, 19, 24, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--jp-bg-base);
+  color: var(--jp-text-primary);
+  overflow: hidden;
+}
+
+h1, h2, h3, .font-display {
+  font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth 400ms transitions for dynamic artwork color theming */
+.jp-theme-transition {
+  transition:
+    background-color 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    fill 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Electron frameless drag region */
+.jp-drag-region {
+  -webkit-app-region: drag;
+}
+
+.jp-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Custom sleek range slider for seekbar & volume */
+input[type="range"].jp-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].jp-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+}
+
+input[type="range"].jp-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--jp-accent);
+  box-shadow: 0 0 10px var(--jp-accent-glow);
+  margin-top: -5px;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 400ms ease, box-shadow 400ms ease;
+}
+
+input[type="range"].jp-slider:hover::-webkit-slider-thumb,
+input[type="range"].jp-slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+
+input[type="range"].jp-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: transparent;
+}
+
+input[type="range"].jp-slider::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--jp-accent);
+  box-shadow: 0 0 10px var(--jp-accent-glow);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 400ms ease, box-shadow 400ms ease;
+}
+
+/* Subtle custom scrollbars for dark desktop aesthetic */
+.jp-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.jp-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.jp-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+:root[data-theme="light"] .jp-scroll::-webkit-scrollbar-thumb {
+  background: rgba(17, 19, 24, 0.18);
+}
+
+.jp-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--jp-accent-muted);
+}
+
+/* Dynamic gradient surface transition helper */
+@keyframes jp-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.jp-view-enter {
+  animation: jp-fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jp-theme-transition,
+  .jp-view-enter,
+  input[type="range"].jp-slider::-webkit-slider-thumb {
+    transition: none !important;
+    animation: none !important;
+  }
+}

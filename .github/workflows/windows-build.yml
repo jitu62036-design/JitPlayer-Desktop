@@ -1,0 +1,67 @@
+name: Windows Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-installer:
+    name: Build JitPlayer Windows x64 Installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install application dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Install Electron and Electron Builder toolchain
+        run: npm install --no-save electron@^34.0.0 electron-builder@^25.1.8
+
+      - name: Prepare native libmpv playback runtime (Windows x64)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "native/mpv" | Out-Null
+          try {
+            $release = Invoke-RestMethod -Uri "https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest" -Headers @{ "User-Agent" = "JitPlayer-Build" }
+            $asset = $release.assets | Where-Object { $_.name -match "^mpv-x86_64-20.*\.7z$" -and $_.name -notmatch "v3" } | Select-Object -First 1
+            if ($null -eq $asset) {
+              $asset = $release.assets | Where-Object { $_.name -match "mpv-x86_64.*\.7z$" } | Select-Object -First 1
+            }
+            if ($null -ne $asset) {
+              Write-Host "Downloading $($asset.name)..."
+              Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "mpv-win64.7z"
+              7z x "mpv-win64.7z" -o"native/mpv" -y | Out-Null
+              Remove-Item "mpv-win64.7z" -Force
+            } else {
+              Write-Warning "No matching mpv-winbuild x64 archive found; creating placeholder readme so HTML5 fallback remains active."
+              Set-Content -Path "native/mpv/README.txt" -Value "Bundle Windows x64 mpv.exe and libmpv DLLs in this folder for native playback."
+            }
+          } catch {
+            Write-Warning "Failed to download mpv runtime: $_"
+            Set-Content -Path "native/mpv/README.txt" -Value "Bundle Windows x64 mpv.exe and libmpv DLLs in this folder for native playback."
+          }
+
+      - name: Build React application (Electron mode)
+        env:
+          VITE_GITHUB_REPO: ${{ github.repository }}
+        run: npx vite build --mode electron
+
+      - name: Package Windows NSIS installer (x64)
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jitplayer-windows-testing
+          path: release/JitPlayer-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 30

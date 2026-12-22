@@ -1,0 +1,6 @@
+{
+  "name": "JitPlayer",
+  "description": "Futuristic offline Windows desktop media player with dynamic artwork-based color theming, video and music playback, equalizer, and queue management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

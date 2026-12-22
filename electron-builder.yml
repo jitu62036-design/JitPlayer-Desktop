@@ -1,0 +1,82 @@
+appId: com.jitplayer.windows
+productName: JitPlayer
+copyright: Copyright © 2026 JitPlayer
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+
+extraResources:
+  - from: native/mpv
+    to: mpv
+    filter:
+      - "**/*"
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: JitPlayer-Setup-${version}.exe
+  requestedExecutionLevel: asInvoker
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: JitPlayer
+  uninstallDisplayName: JitPlayer
+  deleteAppDataOnUninstall: false
+
+fileAssociations:
+  - ext: mp4
+    name: MP4 Video
+    description: Play MP4 video with JitPlayer
+    role: Viewer
+  - ext: mkv
+    name: MKV Video
+    description: Play MKV video with JitPlayer
+    role: Viewer
+  - ext: avi
+    name: AVI Video
+    description: Play AVI video with JitPlayer
+    role: Viewer
+  - ext: mov
+    name: QuickTime Video
+    description: Play MOV video with JitPlayer
+    role: Viewer
+  - ext: webm
+    name: WebM Video
+    description: Play WebM video with JitPlayer
+    role: Viewer
+  - ext: wmv
+    name: Windows Media Video
+    description: Play WMV video with JitPlayer
+    role: Viewer
+  - ext: mp3
+    name: MP3 Audio
+    description: Play MP3 audio with JitPlayer
+    role: Viewer
+  - ext: flac
+    name: FLAC Audio
+    description: Play FLAC audio with JitPlayer
+    role: Viewer
+  - ext: wav
+    name: WAV Audio
+    description: Play WAV audio with JitPlayer
+    role: Viewer
+  - ext: m4a
+    name: M4A Audio
+    description: Play M4A audio with JitPlayer
+    role: Viewer
+  - ext: ogg
+    name: OGG Audio
+    description: Play OGG audio with JitPlayer
+    role: Viewer
