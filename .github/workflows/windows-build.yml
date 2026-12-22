@@ -13,18 +13,19 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: '22'
+          cache: 'npm'
 
       - name: Install application dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci
 
       - name: Install Electron and Electron Builder toolchain
-        run: npm install --no-save electron@^34.0.0 electron-builder@^25.1.8
+        run: npm install --no-save "electron@^35.7.5" "electron-builder@^26.18.0"
 
       - name: Prepare native libmpv playback runtime (Windows x64)
         shell: pwsh
@@ -59,7 +60,7 @@ jobs:
         run: npx electron-builder --win nsis --x64 --publish never
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: jitplayer-windows-testing
           path: release/JitPlayer-Setup-*.exe
